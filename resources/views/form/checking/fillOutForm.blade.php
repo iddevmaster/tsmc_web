@@ -179,8 +179,8 @@
 
                                             <!-- Select Dropdown -->
                                             <template x-if="field.type === 'select'">
-                                                <select class="form-control ms-2" x-model="field.answer">
-                                                    <option value="" selected disabled>กรุณาเลือกคำตอบ</option>
+                                                <select class="form-control ms-2" x-model="field.answer" @change="field.autoDefault = false">
+                                                    <option value="" disabled>กรุณาเลือกคำตอบ</option>
                                                     <template x-for="option in field.options" :key="option.value">
                                                         <option :value="option.value" x-text="option.value"></option>
                                                     </template>
@@ -214,12 +214,23 @@
         </div>
     </div>
     <script>
+        // ค่าเริ่มต้นของช่องประเภท select = option แรก (ช่องอื่นคืน '')
+        function selectFirstOption(field) {
+            if (field.type !== 'select' || !Array.isArray(field.options) || field.options.length === 0) return '';
+            return field.options[0].value ?? '';
+        }
+
         function formFillOut(fieldData, vehicles, formId, prefilledValues = {}, prefilledUserId = null, prefilledVehicleId = null, chainParentSubmission = null) {
             return {
-                formFieldsAnswer: fieldData.map((field) => ({
+                formFieldsAnswer: fieldData.map((field) => {
+                    const hasPrefill = Object.prototype.hasOwnProperty.call(prefilledValues, field.id);
+                    const selectDefault = selectFirstOption(field);
+                    return {
                     id: field.id,
                     label: field.label,
                     type: field.type,
+                    // true = ค่านี้ระบบเลือก option แรกให้เอง ผู้ใช้ยังไม่ได้เลือก (นำเข้าข้อมูลทับได้)
+                    autoDefault: !hasPrefill && selectDefault !== '',
                     options: field.options ? field.options.map(option => ({
                         value: option.value
                     })) : '',
@@ -232,10 +243,11 @@
                         })) : '',
                         answer: Object.prototype.hasOwnProperty.call(prefilledValues, subfield.id) ? prefilledValues[subfield.id] : ''
                     })) : '',
-                    answer: Object.prototype.hasOwnProperty.call(prefilledValues, field.id)
+                    answer: hasPrefill
                         ? prefilledValues[field.id]
-                        : (field.type === 'job_number' ? (field.job_number_default || '') : '')
-                })),
+                        : (field.type === 'job_number' ? (field.job_number_default || '') : selectDefault)
+                    };
+                }),
                 selectUserId: prefilledUserId || '',
                 selectVehicleId: prefilledVehicleId || '',
                 chainParentSubmission,
@@ -284,6 +296,14 @@
                         if (field.type === 'date') return { ...field, answer: today, subfields: restoredSubfields };
                         // เลขที่งาน auto ใช้ค่าที่ระบบ run ให้ใหม่เสมอ ไม่ดึงจาก history
                         if (field.type === 'job_number') return { ...field, subfields: restoredSubfields };
+                        // select: ใช้ค่าจาก history เฉพาะเมื่อยังเป็นตัวเลือกที่มีอยู่จริง ไม่งั้นคง option แรกไว้
+                        if (field.type === 'select') {
+                            const saved = savedField?.answer;
+                            const valid = Array.isArray(field.options) && field.options.some(o => o.value === saved);
+                            return valid
+                                ? { ...field, answer: saved, autoDefault: false, subfields: restoredSubfields }
+                                : { ...field, subfields: restoredSubfields };
+                        }
                         return { ...field, answer: savedField?.answer ?? field.answer, subfields: restoredSubfields };
                     });
                 },
@@ -366,9 +386,9 @@
                             return { ...field, subfields };
                         }
 
-                        if (isEmpty(field.answer) && Object.prototype.hasOwnProperty.call(values, field.id)) {
+                        if ((isEmpty(field.answer) || field.autoDefault) && Object.prototype.hasOwnProperty.call(values, field.id)) {
                             filledCount++;
-                            return { ...field, answer: values[field.id] };
+                            return { ...field, answer: values[field.id], autoDefault: false };
                         }
                         return field;
                     });
