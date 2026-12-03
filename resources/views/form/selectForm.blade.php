@@ -12,15 +12,15 @@
     @endphp
     <div class="">
         <div class="row justify-content-center">
-            <div class="px-3 px-md-5">
+            <div class="px-2 px-md-5">
                 <div class="card">
                     <div class="card-header">
                         <div class="d-flex justify-content-between">
-                            <p class="mb-0 fs-4">{{ __('เอกสารแบบฟอร์ม - หมวดหมู่เอกสาร') }}</p>
+                            <p class="mb-0 page-title">{{ __('เอกสารแบบฟอร์ม - หมวดหมู่เอกสาร') }}</p>
                         </div>
                     </div>
 
-                    <div class="card-body px-md-5">
+                    <div class="card-body px-2 px-md-4 px-xl-5">
                         @if (session('success'))
                             <div class="alert alert-success" role="alert">
                                 {{ session('success') }}
@@ -32,13 +32,14 @@
                                     // ผูกสี/ไอคอนกับ id หมวดหมู่ ไม่ใช่ลำดับ เพื่อไม่ให้เลื่อนเมื่อมีหมวดถูกซ่อน
                                     $styleIndex = max($cate->id - 1, 0) % 5;
                                 @endphp
-                                <div class="col-12 col-md-6 mb-4">
+                                {{-- 2 คอลัมน์เฉพาะจอกว้าง (lg ขึ้นไป) จอแท็บเล็ต/มือถือให้เต็มแถว ไม่งั้นการ์ดแคบจนชื่อฟอร์มตัดหลายบรรทัด --}}
+                                <div class="col-12 col-lg-6 mb-3 mb-md-4">
                                     <div class="card h-100">
                                         <div class="card-header fs-5 text-white"
                                             style="background-color: {{ $header_colors[$styleIndex] }};">
                                             <i class="bi {{ $cate_icons[$styleIndex] }} fs-4 me-2"></i> {{ $cate->name }}
                                         </div>
-                                        <div class="card-body">
+                                        <div class="card-body p-2 p-md-3">
                                             @foreach ($cate->visibleForms as $form)
                                                 @php
                                                     $fillUrl = route('document.fill-out', ['form_id' => $form->form_id]);
@@ -48,8 +49,9 @@
                                                     data-bs-target="#formActionModal" data-title="{{ $form->title }}"
                                                     data-fill-url="{{ $fillUrl }}" data-table-url="{{ $tableUrl }}"
                                                     @else href="{{ $showFill ? $fillUrl : $tableUrl }}" @endif>
-                                                    <div class="rounded p-2 mb-2 hover-bg-primary fs-5 text-dark">
-                                                        <i class="bi bi-card-checklist"></i> {{ $form->title }}
+                                                    <div class="rounded p-2 mb-2 hover-bg-primary form-item text-dark d-flex align-items-start gap-2">
+                                                        <i class="bi bi-card-checklist flex-shrink-0"></i>
+                                                        <span>{{ $form->title }}</span>
                                                     </div>
                                                 </a>
                                             @endforeach
@@ -113,6 +115,25 @@
 
         .hover-bg-primary {
             border: 1px solid #b8b8b8 !important;
+        }
+
+        .page-title {
+            font-size: 1.25rem;
+        }
+
+        .form-item {
+            font-size: 1rem;
+            min-height: 44px; /* ขนาดกดง่ายบนจอสัมผัส */
+        }
+
+        @media (min-width: 768px) {
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .form-item {
+                font-size: 1.25rem;
+            }
         }
     </style>
 @endsection
