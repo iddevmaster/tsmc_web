@@ -9,6 +9,7 @@ use App\Models\FormSubmissionHistory;
 use App\Models\FormSubmissions;
 use App\Models\FormSubmissionValue;
 use App\Models\Organization;
+use App\Models\PositionHasForm;
 use App\Models\User_detail;
 use App\Models\Vehicle;
 use App\Services\FormChainService;
@@ -36,12 +37,43 @@ class DocumentController extends Controller
     }
 
     public function selectForm() {
-        $categories = Form_category::all();
-        return view('form.checking.selectForm', compact('categories'));
+        $user = Auth::user();
+        $allowedFormIds = $user->is_tsm
+            ? null
+            : PositionHasForm::where('position_id', $user->userDetail->position ?? null)->pluck('form_id')->flip();
+
+        // แสดงเฉพาะหมวดหมู่ที่มีแบบฟอร์มที่ผู้ใช้คนนี้เข้าถึงได้
+        $categories = Form_category::with('getForms')->get()
+            ->each(function ($cate) use ($allowedFormIds) {
+                $cate->visibleForms = $allowedFormIds === null
+                    ? $cate->getForms
+                    : $cate->getForms->filter(fn ($form) => $allowedFormIds->has($form->id))->values();
+            })
+            ->filter(fn ($cate) => $cate->visibleForms->isNotEmpty())
+            ->values();
+
+        ['canFill' => $canFill, 'canTable' => $canTable] = $this->documentPermissions();
+
+        return view('form.selectForm', compact('categories', 'canFill', 'canTable'));
     }
-    public function selectTableForm() {
-        $categories = Form_category::all();
-        return view('form.table.selectForm', compact('categories'));
+
+    /**
+     * สิทธิ์ทำแบบฟอร์ม (can_check) และดูทะเบียนเอกสาร (can_access_table) ของผู้ใช้ปัจจุบัน
+     */
+    private function documentPermissions(): array
+    {
+        $user = Auth::user();
+        if ($user->is_tsm) {
+            return ['canFill' => true, 'canTable' => true];
+        }
+
+        $position = optional($user->userDetail)->getPosition;
+        $org = optional($user->userDetail)->org;
+
+        return [
+            'canFill' => (bool) optional($position)->hasPermissionName('can_check', $org),
+            'canTable' => (bool) optional($position)->hasPermissionName('can_access_table', $org),
+        ];
     }
 
     public function fillOutForm($form_id) {
@@ -306,7 +338,9 @@ class DocumentController extends Controller
             }
         }
 
-        return view('form.table.formDataTable', compact('submissions', 'form_data'));
+        $canFill = $this->documentPermissions()['canFill'] && $this->chainService->canFillForm($form_data);
+
+        return view('form.table.formDataTable', compact('submissions', 'form_data', 'canFill'));
     }
 
     public function filterDocument() {

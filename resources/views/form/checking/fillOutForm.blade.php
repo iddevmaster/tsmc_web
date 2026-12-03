@@ -205,7 +205,7 @@
 
                             <div class="d-flex justify-content-center gap-2">
                                 <button class="btn btn-success" type="submit">บันทึก</button>
-                                <a href="{{ route('document.fill-out.selectform') }}" class="btn btn-secondary">กลับ</a>
+                                <a href="{{ route('document.selectform') }}" class="btn btn-secondary">กลับ</a>
                             </div>
                         </form>
                     </div>
@@ -475,7 +475,7 @@
         }
     </script>
     <style>
-        #formCheckpage {
+        #documentPage {
             background-color: var(--main-color);
         }
     </style>

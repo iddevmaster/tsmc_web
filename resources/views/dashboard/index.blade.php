@@ -194,7 +194,7 @@
                                             (optional(Auth::user()->userDetail->getPosition)->hasPermissionName(
                                                 'can_access_table',
                                                 Auth::user()->userDetail->org) ?? false))
-                                        <a href="{{ route('document.table.selectform') }}"
+                                        <a href="{{ route('document.selectform') }}"
                                             class="btn btn-sm btn-outline-danger w-100 py-0"
                                             style="font-size: 0.7rem;">ดูทั้งหมด</a>
                                     @endif
@@ -385,7 +385,7 @@
                                 (optional(Auth::user()->userDetail->getPosition)->hasPermissionName(
                                     'can_access_table',
                                     Auth::user()->userDetail->org) ?? false))
-                            <a href="{{ route('document.table.selectform') }}"
+                            <a href="{{ route('document.selectform') }}"
                                 class="btn btn-sm btn-link text-decoration-none">ดูทั้งหมด</a>
                         @endif
                     </div>
@@ -421,7 +421,7 @@
                                 (optional(Auth::user()->userDetail->getPosition)->hasPermissionName(
                                     'can_access_table',
                                     Auth::user()->userDetail->org) ?? false))
-                            <a href="{{ route('document.table.selectform') }}"
+                            <a href="{{ route('document.selectform') }}"
                                 class="btn btn-sm btn-link text-decoration-none">ดูทั้งหมด</a>
                         @endif
                     </div>

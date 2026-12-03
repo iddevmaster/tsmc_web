@@ -288,7 +288,7 @@
         }
     </script>
     <style>
-        #formCheckpage {
+        #documentPage {
             background-color: var(--main-color);
         }
 

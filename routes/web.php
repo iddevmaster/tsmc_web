@@ -139,11 +139,13 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/forms/{form_id}/report-rules/{rule}', [FormReportRuleController::class, 'update'])->name('form.report-rules.update');
     Route::delete('/forms/{form_id}/report-rules/{rule}', [FormReportRuleController::class, 'destroy'])->name('form.report-rules.destroy');
 
-    Route::get('/document/fill-out/select-form', [DocumentController::class, 'selectForm'])->name('document.fill-out.selectform');
+    Route::get('/document/select-form', [DocumentController::class, 'selectForm'])->name('document.selectform');
+    // เมนูเดิม 2 เมนูถูกรวมเป็น "เอกสารแบบฟอร์ม" — คง URL เดิมไว้ redirect เผื่อมี bookmark
+    Route::redirect('/document/fill-out/select-form', '/document/select-form')->name('document.fill-out.selectform');
     Route::get('/document/{form_id}/fill-out', [DocumentController::class, 'fillOutForm'])->name('document.fill-out');
     Route::post('/document/{form_id}/submit', [DocumentController::class, 'store'])->name('document.submit');
     Route::post('/document/{submission_id}/update', [DocumentController::class, 'update'])->name('document.update');
-    Route::get('/document/table/select-form', [DocumentController::class, 'selectTableForm'])->name('document.table.selectform');
+    Route::redirect('/document/table/select-form', '/document/select-form')->name('document.table.selectform');
     Route::get('/document/{form_id}/table', [DocumentController::class, 'showDocTable'])->name('document.table');
     Route::get('/document/submission/{submission_id}/continue', [DocumentController::class, 'edit'])->name('document.submission.edit');
     Route::get('/document/submission/{submission_id}/detail', [DocumentController::class, 'show'])->name('document.submission.show');

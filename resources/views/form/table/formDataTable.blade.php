@@ -8,7 +8,13 @@
                     <div class="card-header">
                         <div class="d-flex justify-content-between">
                             <p class="mb-0 fs-4">{{ __('ทะเบียนเอกสาร') }} {{ $form_data->title }}</p>
-                            <a href="{{ route('document.table.selectform') }}" class="btn btn-secondary btn-sm">กลับ</a>
+                            <div class="d-flex gap-2 align-items-start">
+                                @if ($canFill)
+                                    <a href="{{ route('document.fill-out', ['form_id' => $form_data->form_id]) }}"
+                                        class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>ทำแบบฟอร์มใหม่</a>
+                                @endif
+                                <a href="{{ route('document.selectform') }}" class="btn btn-secondary btn-sm">กลับ</a>
+                            </div>
                         </div>
                     </div>
 
@@ -146,7 +152,7 @@
         </div>
     </div>
     <style>
-        #formCheckTablePage {
+        #documentPage {
             background-color: var(--main-color);
         }
     </style>

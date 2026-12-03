@@ -75,16 +75,10 @@
                                     โพส/ประกาศ
                                 </a>
                             </li>
-                            <li class="sidebar-item" id="formCheckpage">
-                                <a href="{{ route('document.fill-out.selectform') }}" class="sidebar-link">
+                            <li class="sidebar-item" id="documentPage">
+                                <a href="{{ route('document.selectform') }}" class="sidebar-link">
                                     <i class="bi bi-clipboard"></i>
-                                    ทำเอกสาร 5 หมวด
-                                </a>
-                            </li>
-                            <li class="sidebar-item" id="formCheckTablePage">
-                                <a href="{{ route('document.table.selectform') }}" class="sidebar-link">
-                                    <i class="bi bi-table"></i>
-                                    ทะเบียนเอกสาร
+                                    เอกสารแบบฟอร์ม
                                 </a>
                             </li>
                             <li class="sidebar-item" id="workRecordTablePage">
@@ -272,26 +266,13 @@
                             </li>
                         @endif
                         @if (
-                                optional(Auth::user()->userDetail->getPosition)->hasPermissionName('can_check', Auth::user()->userDetail->org) ??
-                                false
+                                (optional(Auth::user()->userDetail->getPosition)->hasPermissionName('can_check', Auth::user()->userDetail->org) ?? false) ||
+                                (optional(Auth::user()->userDetail->getPosition)->hasPermissionName('can_access_table', Auth::user()->userDetail->org) ?? false)
                             )
-                            <li class="sidebar-item" id="formCheckpage">
-                                <a href="{{ route('document.fill-out.selectform') }}" class="sidebar-link">
+                            <li class="sidebar-item" id="documentPage">
+                                <a href="{{ route('document.selectform') }}" class="sidebar-link">
                                     <i class="bi bi-clipboard"></i>
-                                    ทำเอกสาร 5 หมวด
-                                </a>
-                            </li>
-                        @endif
-                        @if (
-                                optional(Auth::user()->userDetail->getPosition)->hasPermissionName(
-                                    'can_access_table',
-                                    Auth::user()->userDetail->org
-                                ) ?? false
-                            )
-                            <li class="sidebar-item" id="formCheckTablePage">
-                                <a href="{{ route('document.table.selectform') }}" class="sidebar-link">
-                                    <i class="bi bi-table"></i>
-                                    ทะเบียนเอกสาร
+                                    เอกสารแบบฟอร์ม
                                 </a>
                             </li>
                         @endif

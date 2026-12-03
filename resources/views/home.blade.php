@@ -48,6 +48,60 @@
                 </div>
             </div>
 
+            {{-- เมนูลัด --}}
+            @php
+                $homePosition = optional(Auth::user()->userDetail)->getPosition;
+                $homeOrg = optional(Auth::user()->userDetail)->org;
+                $isSuperAdmin = Auth::user()->username === 'tsmcadmin';
+                $canPost = $isSuperAdmin || (optional($homePosition)->hasPermissionName('can_post', $homeOrg) ?? false);
+                $canDocument = $isSuperAdmin
+                    || (optional($homePosition)->hasPermissionName('can_check', $homeOrg) ?? false)
+                    || (optional($homePosition)->hasPermissionName('can_access_table', $homeOrg) ?? false);
+                $canExport = $isSuperAdmin || (optional($homePosition)->hasPermissionName('can_export', $homeOrg) ?? false);
+            @endphp
+            @if ($canPost || $canDocument || $canExport)
+                <div class="d-flex align-items-center my-4">
+                    <div class="flex-grow-1 border-top border-dark"></div>
+                    <span class="mx-3 text-muted fs-5">เมนูลัดสำหรับคุณ</span>
+                    <div class="flex-grow-1 border-top border-dark"></div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-center mb-4 gap-2 gap-md-4">
+                    @if ($canPost)
+                        <div class="card shortcut-card" style="width: 10rem; background-color: #F8C8DC;">
+                            <a href="{{ route('posts.index') }}">
+                                <div class="card-body text-center text-dark">
+                                    <i class="bi bi-pencil-square fs-1"></i>
+                                    <h5 class="card-title">โพส / ประกาศ</h5>
+                                </div>
+                            </a>
+                        </div>
+                    @endif
+
+                    @if ($canDocument)
+                        <div class="card shortcut-card" style="width: 10rem;  background-color: #A7C7E7;">
+                            <a href="{{ route('document.selectform') }}">
+                                <div class="card-body text-center text-dark">
+                                    <i class="bi bi-ui-checks fs-1"></i>
+                                    <h5 class="card-title">เอกสารแบบฟอร์ม</h5>
+                                </div>
+                            </a>
+                        </div>
+                    @endif
+
+                    @if ($canExport)
+                        <div class="card shortcut-card" style="width: 10rem;  background-color: #FFF5BA;">
+                            <a href="{{ route('document.export.filter') }}">
+                                <div class="card-body text-center text-dark">
+                                    <i class="bi bi-file-earmark-text fs-1"></i>
+                                    <h5 class="card-title">ออกรายงาน</h5>
+                                </div>
+                            </a>
+                        </div>
+                    @endif
+                </div>
+            @endif
+
             {{-- บันทึกเวลาทำงาน --}}
             @if (
                 (optional(Auth::user()->userDetail->getPosition)->hasPermissionName('can_record_work', Auth::user()->userDetail->org) ??
@@ -131,70 +185,6 @@
                 </div>
             @endif
 
-            <div class="d-flex align-items-center my-4">
-                <div class="flex-grow-1 border-top border-dark"></div>
-                <span class="mx-3 text-muted fs-5">เมนูลัดสำหรับคุณ</span>
-                <div class="flex-grow-1 border-top border-dark"></div>
-            </div>
-
-
-            <div class="d-flex flex-wrap justify-content-center mb-5 gap-2 gap-md-4">
-                @if (
-                    (optional(Auth::user()->userDetail->getPosition)->hasPermissionName('can_post', Auth::user()->userDetail->org) ??
-                        false) || Auth::user()->username === 'tsmcadmin')
-                    <div class="card shortcut-card" style="width: 10rem; background-color: #F8C8DC;">
-                        <a href="{{ route('posts.index') }}">
-                            <div class="card-body text-center text-dark">
-                                <i class="bi bi-pencil-square fs-1"></i>
-                                <h5 class="card-title">โพส / ประกาศ</h5>
-                            </div>
-                        </a>
-                    </div>
-                @endif
-
-                @if (
-                    (optional(Auth::user()->userDetail->getPosition)->hasPermissionName('can_check', Auth::user()->userDetail->org) ??
-                        false) || Auth::user()->username === 'tsmcadmin')
-                    <div class="card shortcut-card" style="width: 10rem;  background-color: #A7C7E7;">
-                        <a href="{{ route('document.fill-out.selectform') }}">
-                            <div class="card-body text-center text-dark">
-                                <i class="bi bi-ui-checks fs-1"></i>
-                                <h5 class="card-title">กรอกแบบฟอร์ม</h5>
-                            </div>
-                        </a>
-                    </div>
-                @endif
-
-
-                @if (
-                    (optional(Auth::user()->userDetail->getPosition)->hasPermissionName(
-                        'can_access_table',
-                        Auth::user()->userDetail->org) ?? false) || Auth::user()->username === 'tsmcadmin')
-                    <div class="card shortcut-card" style="width: 10rem;  background-color: #B5EAD7;">
-                        <a href="{{ route('document.table.selectform') }}">
-                            <div class="card-body text-center text-dark">
-                                <i class="bi bi-table fs-1"></i>
-                                <h5 class="card-title">ทะเบียนเอกสาร</h5>
-                            </div>
-                        </a>
-                    </div>
-                @endif
-
-
-                @if (
-                    (optional(Auth::user()->userDetail->getPosition)->hasPermissionName(
-                        'can_export',
-                        optional(Auth::user()->userDetail)->org) ?? false) || Auth::user()->username === 'tsmcadmin')
-                    <div class="card shortcut-card" style="width: 10rem;  background-color: #FFF5BA;">
-                        <a href="{{ route('document.export.filter') }}">
-                            <div class="card-body text-center text-dark">
-                                <i class="bi bi-file-earmark-text fs-1"></i>
-                                <h5 class="card-title">ออกรายงาน</h5>
-                            </div>
-                        </a>
-                    </div>
-                @endif
-            </div>
         </div>
     </div>
     <!-- Leaflet CSS -->
