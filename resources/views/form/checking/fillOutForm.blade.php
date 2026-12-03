@@ -105,7 +105,7 @@
                                                                 <div class="d-flex gap-2">
                                                                     <template x-for="option in subfield.options" :key="option.value">
                                                                         <div class="w-100">
-                                                                            <input type="radio" x-model="subfield.answer" class="btn-check" :value="option.value" :name="subfield.id" :id="subfield.id + option.value" autocomplete="off" checked>
+                                                                            <input type="radio" x-model="subfield.answer" class="btn-check" :value="option.value" :name="subfield.id" :id="subfield.id + option.value" autocomplete="off" @change="subfield.autoDefault = false">
                                                                             <label class="btn btn-outline-primary w-100" :for="subfield.id + option.value" x-text="option.value"></label>
                                                                         </div>
                                                                     </template>
@@ -220,6 +220,12 @@
             return field.options[0].value ?? '';
         }
 
+        // select ใช้ค่าจาก history เฉพาะเมื่อยังเป็นตัวเลือกที่มีอยู่จริง ไม่งั้นคงค่าเดิม (option แรก) ไว้
+        function restoreSelectAnswer(item, savedAnswer) {
+            const valid = Array.isArray(item.options) && item.options.some(o => o.value === savedAnswer);
+            return valid ? { ...item, answer: savedAnswer, autoDefault: false } : item;
+        }
+
         function formFillOut(fieldData, vehicles, formId, prefilledValues = {}, prefilledUserId = null, prefilledVehicleId = null, chainParentSubmission = null) {
             return {
                 formFieldsAnswer: fieldData.map((field) => {
@@ -234,15 +240,20 @@
                     options: field.options ? field.options.map(option => ({
                         value: option.value
                     })) : '',
-                    subfields: field.type === 'subform' ? field.subform.subformfields.map(subfield => ({
+                    subfields: field.type === 'subform' ? field.subform.subformfields.map(subfield => {
+                        const subHasPrefill = Object.prototype.hasOwnProperty.call(prefilledValues, subfield.id);
+                        const subDefault = selectFirstOption(subfield);
+                        return {
                         id: subfield.id,
                         label: subfield.label,
                         type: subfield.type,
+                        autoDefault: !subHasPrefill && subDefault !== '',
                         options: subfield.options ? subfield.options.map(option => ({
                             value: option.value
                         })) : '',
-                        answer: Object.prototype.hasOwnProperty.call(prefilledValues, subfield.id) ? prefilledValues[subfield.id] : ''
-                    })) : '',
+                        answer: subHasPrefill ? prefilledValues[subfield.id] : subDefault
+                        };
+                    }) : '',
                     answer: hasPrefill
                         ? prefilledValues[field.id]
                         : (field.type === 'job_number' ? (field.job_number_default || '') : selectDefault)
@@ -289,6 +300,7 @@
                             ? field.subfields.map(sf => {
                                 const savedSub = savedField?.subfields?.find(s => s.id === sf.id);
                                 if (sf.type === 'date') return { ...sf, answer: today };
+                                if (sf.type === 'select') return restoreSelectAnswer(sf, savedSub?.answer);
                                 return { ...sf, answer: savedSub?.answer ?? sf.answer };
                             })
                             : field.subfields;
@@ -296,14 +308,7 @@
                         if (field.type === 'date') return { ...field, answer: today, subfields: restoredSubfields };
                         // เลขที่งาน auto ใช้ค่าที่ระบบ run ให้ใหม่เสมอ ไม่ดึงจาก history
                         if (field.type === 'job_number') return { ...field, subfields: restoredSubfields };
-                        // select: ใช้ค่าจาก history เฉพาะเมื่อยังเป็นตัวเลือกที่มีอยู่จริง ไม่งั้นคง option แรกไว้
-                        if (field.type === 'select') {
-                            const saved = savedField?.answer;
-                            const valid = Array.isArray(field.options) && field.options.some(o => o.value === saved);
-                            return valid
-                                ? { ...field, answer: saved, autoDefault: false, subfields: restoredSubfields }
-                                : { ...field, subfields: restoredSubfields };
-                        }
+                        if (field.type === 'select') return { ...restoreSelectAnswer(field, savedField?.answer), subfields: restoredSubfields };
                         return { ...field, answer: savedField?.answer ?? field.answer, subfields: restoredSubfields };
                     });
                 },
@@ -377,9 +382,9 @@
                     this.formFieldsAnswer = this.formFieldsAnswer.map((field) => {
                         if (field.type === 'subform') {
                             const subfields = field.subfields.map((subfield) => {
-                                if (isEmpty(subfield.answer) && Object.prototype.hasOwnProperty.call(values, subfield.id)) {
+                                if ((isEmpty(subfield.answer) || subfield.autoDefault) && Object.prototype.hasOwnProperty.call(values, subfield.id)) {
                                     filledCount++;
-                                    return { ...subfield, answer: values[subfield.id] };
+                                    return { ...subfield, answer: values[subfield.id], autoDefault: false };
                                 }
                                 return subfield;
                             });
