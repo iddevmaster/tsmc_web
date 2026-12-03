@@ -212,7 +212,14 @@ class UserController extends Controller
             });
         }
 
-        $users = $query->get();
+        // eager load ความสัมพันธ์ที่ view ใช้ ไม่งั้นจะยิง query ทีละ user (N+1) ซึ่งช้ามากเมื่อ user เยอะ
+        $users = $query->with([
+            'userDetail.getPrefix',
+            'userDetail.getOrg',
+            'userDetail.getBrn',
+            'userDetail.getDpm',
+            'userDetail.getPosition',
+        ])->get();
 
         // Get options for filters
         $branches = Branch::where('org_id', $org_id)->get();
