@@ -47,7 +47,7 @@
                                             );
                                         @endphp
                                         <tr>
-                                            <th scope="row">{{ $index + 1 }}</th>
+                                            <th scope="row">{{ $vehicles->firstItem() + $index }}</th>
                                             <td>{{ $vehicle->license_plate }} : {{ $vehicle->brand }}</td>
                                             @if (optional($vehicle->getAssignment)->created_at ?? false)
                                                 <td>{{ optional(optional($vehicle->getAssignment)->getUser)->full_name }}
@@ -58,51 +58,56 @@
                                                     -ไม่พบข้อมูลการมอบหมาย-</td>
                                             @endif
                                             <td>
-                                                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#assignCarModal{{ $index }}">
+                                                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#assignCarModal"
+                                                    data-action="{{ route('vehicles.assignment.store', ['vehicle_id' => $vehicle->id]) }}"
+                                                    data-plate="{{ $vehicle->license_plate }}">
                                                     <i class="bi bi-person-plus"></i>
                                                 </button>
                                             </td>
                                         </tr>
-                                        <div class="modal fade" id="assignCarModal{{ $index }}" data-bs-backdrop="static"
-                                            data-bs-keyboard="false" tabindex="-1" aria-labelledby="createCarModalLabel"
-                                            aria-hidden="true">
-                                            <div class="modal-dialog">
-                                                <div class="modal-content">
-                                                    <div class="modal-header">
-                                                        <h1 class="modal-title fs-5" id="createCarModalLabel">เพิ่มข้อมูลผู้ประจำรถ {{ $vehicle->license_plate }}</h1>
-                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                            aria-label="Close"></button>
-                                                    </div>
-                                                    <form action="{{ route('vehicles.assignment.store', ['vehicle_id' => $vehicle->id]) }}" method="post">
-                                                        @csrf
-                                                        <div class="modal-body">
-                                                            <div class="mb-3">
-                                                                <label for="driver_id" class="form-label">ผู้ประจำรถ</label>
-                                                                <select class="form-select" id="driver_id" name="driver_id"
-                                                                    aria-label="select driver id" required>
-                                                                    <option value="" selected disabled>Open this
-                                                                        select menu</option>
-                                                                    @foreach ($users as $user)
-                                                                        <option value="{{ $user->user_id }}">
-                                                                            {{ $user->getPrefix->name . $user->fname }}
-                                                                            {{ $user->lname }}</option>
-                                                                    @endforeach
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                        <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary"
-                                                                data-bs-dismiss="modal">ปิด</button>
-                                                            <button type="submit" class="btn btn-primary">บันทึก</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
                                     @endforeach
                                 @endif
                             </tbody>
                         </table>
+                        {{ $vehicles->links() }}
+
+                        {{-- modal เดียวใช้ร่วมกันทุกคัน (เดิม render dropdown ผู้ใช้ซ้ำทุกแถว) --}}
+                        <div class="modal fade" id="assignCarModal" data-bs-backdrop="static"
+                            data-bs-keyboard="false" tabindex="-1" aria-labelledby="assignCarModalLabel"
+                            aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h1 class="modal-title fs-5" id="assignCarModalLabel">เพิ่มข้อมูลผู้ประจำรถ <span id="assignCarPlate"></span></h1>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                            aria-label="Close"></button>
+                                    </div>
+                                    <form id="assignCarForm" action="" method="post">
+                                        @csrf
+                                        <div class="modal-body">
+                                            <div class="mb-3">
+                                                <label for="driver_id" class="form-label">ผู้ประจำรถ</label>
+                                                <select class="form-select" id="driver_id" name="driver_id"
+                                                    aria-label="select driver id" required>
+                                                    <option value="" selected disabled>Open this
+                                                        select menu</option>
+                                                    @foreach ($users as $user)
+                                                        <option value="{{ $user->user_id }}">
+                                                            {{ optional($user->getPrefix)->name . $user->fname }}
+                                                            {{ $user->lname }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary"
+                                                data-bs-dismiss="modal">ปิด</button>
+                                            <button type="submit" class="btn btn-primary">บันทึก</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div> {{-- End Department Card --}}
             </div>
@@ -113,4 +118,12 @@
             background-color: var(--main-color);
         }
     </style>
+    <script>
+        document.getElementById('assignCarModal').addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            document.getElementById('assignCarForm').action = button.getAttribute('data-action');
+            document.getElementById('assignCarPlate').textContent = button.getAttribute('data-plate');
+            document.getElementById('driver_id').value = '';
+        });
+    </script>
 @endsection

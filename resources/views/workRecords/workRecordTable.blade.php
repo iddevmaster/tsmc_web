@@ -83,7 +83,7 @@
                                             }
                                         @endphp
                                         <tr>
-                                            <td>{{ ($workRecords->currentPage() - 1) * 10 + ($index + 1) }}</td>
+                                            <td>{{ $workRecords->firstItem() + $index }}</td>
                                             <td>{{ $workRecord->getUser->full_name }}</td>
                                             <td>{{ $startDate->thaidate('j M Y \\เวลา H:i:s') }}</td>
                                             <td>{{ $endDate->thaidate('j M Y \\เวลา H:i:s') }}</td>

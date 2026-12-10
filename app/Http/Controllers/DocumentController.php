@@ -330,11 +330,22 @@ class DocumentController extends Controller
             }
         }
 
-        $submissions = $query->orderByDesc('created_at')->get();
+        // eager load + นับค่าด้วย withCount แทนการโหลดค่าทุกฟิลด์มานับทีละแถว (N+1)
+        $submissions = $query
+            ->with(['getUser.userDetail.getPrefix', 'getVehicle'])
+            ->withCount([
+                'getSubmissionValues as fill_values_count',
+                'getSubmissionValuesIsNull as null_values_count',
+            ])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(20);
 
-        if (FormChainLink::where('source_form_id', $form_data->id)->exists()) {
+        // โหลด chain link ครั้งเดียวแล้วใช้ร่วมกันทุกแถว แทนการ query ซ้ำในลูป
+        $chainLinks = FormChainLink::with('nextForm')->where('source_form_id', $form_data->id)->get();
+        if ($chainLinks->isNotEmpty()) {
             foreach ($submissions as $submission) {
-                $submission->chainActions = $this->chainActionsFor($submission);
+                $submission->chainActions = $this->chainActionsFor($submission, $chainLinks);
             }
         }
 
@@ -395,10 +406,10 @@ class DocumentController extends Controller
         return response()->json($this->importService->matchedValues($source, $targetForm));
     }
 
-    private function chainActionsFor(FormSubmissions $submission): array
+    private function chainActionsFor(FormSubmissions $submission, $links = null): array
     {
         $actions = [];
-        $links = FormChainLink::with('nextForm')
+        $links ??= FormChainLink::with('nextForm')
             ->where('source_form_id', $submission->form_id)
             ->get();
 

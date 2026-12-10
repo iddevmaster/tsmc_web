@@ -20,9 +20,12 @@ class PositionController extends Controller
     {
         if ((Auth()->user()->userDetail->org ?? false) || (Auth()->user()->is_tsm ?? false)) {
             $org_id = Auth()->user()->is_tsm ? session('connected_org') : Auth()->user()->userDetail->org;
-            $positions = Position::where('org', $org_id)->orWhereNull('org')->paginate(10);
+            // ต้องมี orderBy ไม่งั้นลำดับข้ามหน้าไม่แน่นอน (แถวซ้ำ/หายระหว่างหน้า)
+            $positions = Position::where(function ($query) use ($org_id) {
+                $query->where('org', $org_id)->orWhereNull('org');
+            })->orderBy('id')->paginate(10);
         } else {
-            $positions = Position::orderBy('created_at', "desc")->paginate(10);
+            $positions = Position::orderBy('created_at', "desc")->orderByDesc('id')->paginate(10);
         }
         return view('organization.position.positionTable', compact('positions'));
     }

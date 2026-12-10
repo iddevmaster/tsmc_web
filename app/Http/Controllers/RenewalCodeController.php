@@ -15,7 +15,7 @@ class RenewalCodeController extends Controller
     public function index()
     {
         // แสดงรายการโค้ดทั้งหมด
-        $codes = RenewalCode::orderBy('created_at', 'desc')->get();
+        $codes = RenewalCode::withCount('usages')->orderBy('created_at', 'desc')->orderByDesc('id')->paginate(20);
         return view('appData.renewalCodes.codeTable', compact('codes'));
     }
 

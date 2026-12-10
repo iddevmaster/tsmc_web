@@ -45,12 +45,12 @@
                                     @foreach ($submissions as $index => $submission)
                                         @php
                                             $updatedDate = new Carbon\Carbon($submission->updated_at);
-                                            $fill_values = count($submission->getSubmissionValues ?? []);
-                                            $null_values = count($submission->getSubmissionValuesIsNull ?? []);
+                                            $fill_values = $submission->fill_values_count;
+                                            $null_values = $submission->null_values_count;
                                             $is_success = $null_values ? false : true;
                                         @endphp
                                         <tr class="{{ $is_success ? 'table-success' : '' }}">
-                                            <th scope="row">{{ $index + 1 }}</th>
+                                            <th scope="row">{{ $submissions->firstItem() + $index }}</th>
                                             @if ($form_data->select_user)
                                                 <td>{{ optional($submission->getUser)->full_name ?? '-' }}</td>
                                             @endif
@@ -146,6 +146,7 @@
                                 @endif
                             </tbody>
                         </table>
+                        {{ $submissions->links() }}
                     </div>
                 </div>
             </div>

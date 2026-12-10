@@ -20,7 +20,7 @@ class VehicleController extends Controller
     public function index()
     {
         $org_id = Auth()->user()->is_tsm ? session('connected_org') : Auth()->user()->userDetail->org;
-        $vehicles = Vehicle::where('org_id', $org_id ?? '')->orderByDesc('id')->get();
+        $vehicles = Vehicle::where('org_id', $org_id ?? '')->orderByDesc('id')->paginate(20);
         return view('organization.vehicle.vehicleTable', compact('vehicles'));
     }
 
@@ -108,8 +108,12 @@ class VehicleController extends Controller
 
     public function showVehicleAssignmentTable() {
         $org_id = Auth()->user()->is_tsm ? session('connected_org') : Auth()->user()->userDetail->org;
-        $users = User_detail::where('org', $org_id ?? '')->get(['user_id', 'fname', 'lname', 'prefix']);
-        $vehicles = Vehicle::where('org_id', $org_id ?? '')->orderByDesc('created_at')->get(['id', 'license_plate', 'brand']);
+        $users = User_detail::with('getPrefix')->where('org', $org_id ?? '')->get(['user_id', 'fname', 'lname', 'prefix']);
+        $vehicles = Vehicle::with('getAssignment.getUser.userDetail.getPrefix')
+            ->where('org_id', $org_id ?? '')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(20, ['id', 'license_plate', 'brand']);
         return view('vehicleAssignment.asssignTable', compact('users', 'vehicles'));
     }
 

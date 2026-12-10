@@ -53,7 +53,8 @@ class WorkRecordController extends Controller
         if ($request->endDate) {
             $query->where('end_at', '<=', $request->endDate . ' 23:59:59');
         }
-        $workRecords = $query->orderBy('id', 'desc')->paginate(15);
+        // appends เพื่อให้ตัวกรอง (ผู้ใช้/ช่วงวันที่) ติดไปกับลิงก์เปลี่ยนหน้า
+        $workRecords = $query->orderBy('id', 'desc')->paginate(15)->appends($request->query());
         return view('workRecords.workRecordTable', compact('workRecords', 'users'));
     }
 

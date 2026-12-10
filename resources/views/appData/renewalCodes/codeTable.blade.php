@@ -101,9 +101,9 @@
                                             $diffDay = $expire_date->diff(Carbon\Carbon::now());
                                         @endphp
                                         <tr>
-                                            <th scope="row">{{ $index + 1 }}</th>
+                                            <th scope="row">{{ $codes->firstItem() + $index }}</th>
                                             <td>{{ $code->code }}</td>
-                                            <td>{{ $code->usages()->count() }} / {{ $code->max_uses * $code->use_per_user }} ครั้ง</td>
+                                            <td>{{ $code->usages_count }} / {{ $code->max_uses * $code->use_per_user }} ครั้ง</td>
                                             <td>{{ $code->targetCount() }} / {{ $code->max_uses }} คน</td>
                                             <td>{{ $code->use_per_user }} ครั้ง</td>
                                             <td>{{ $code->renew_day }} วัน</td>
@@ -130,6 +130,7 @@
                                 @endif
                             </tbody>
                         </table>
+                        {{ $codes->links() }}
                     </div>
                 </div>
             </div>

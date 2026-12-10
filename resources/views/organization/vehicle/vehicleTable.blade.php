@@ -272,7 +272,7 @@
                                 @else
                                     @foreach ($vehicles as $index => $vehicle)
                                         <tr>
-                                            <th scope="row">{{ $index + 1 }}</th>
+                                            <th scope="row">{{ $vehicles->firstItem() + $index }}</th>
                                             <td>{{ $vehicle->license_category }}</td>
                                             <td>{{ $vehicle->license_plate }}</td>
                                             <td>{{ $vehicle->registration_province }}</td>
@@ -440,6 +440,7 @@
                                 @endif
                             </tbody>
                         </table>
+                        {{ $vehicles->links() }}
                     </div>
                 </div> {{-- End Department Card --}}
             </div>
